@@ -1,0 +1,54 @@
+{% set v = this.view() %}
+{% if styles %}{% include '@SurvosSlugline/components/_styles.html.twig' %}{% endif %}
+<article {{ attributes.defaults({class: 'slugline slugline-script'}) }}>
+  <header class="slugline-title">
+    <h1>{{ v.title }}</h1>
+    {% if v.titlePage is not empty %}
+      <dl>{% for key, value in v.titlePage %}<dt>{{ key }}</dt><dd>{{ value|nl2br }}</dd>{% endfor %}</dl>
+    {% endif %}
+  </header>
+
+  {% for scene in v.scenes %}
+    <section class="slugline-scene" {% if scene.number %}id="scene-{{ scene.number }}"{% endif %}>
+      {% if not scene.implicit %}
+        <h2 class="slugline-heading">
+          {% if scene.number %}<span class="num">{{ scene.number }}</span>{% endif %}
+          <span>{{ scene.heading }}</span>
+        </h2>
+        {% if notes %}{% include '@SurvosSlugline/components/_chips.html.twig' with {direction: scene.direction} only %}{% endif %}
+      {% endif %}
+
+      {% for el in scene.elements %}
+        <div class="slugline-el {{ el.type }}{{ el.centered ? ' centered' }}" {% if el.id %}id="line-{{ el.id }}"{% endif %}>
+          <div class="body">
+            {% if el.type in ['dialogue', 'parenthetical'] and el.opensCue %}
+              {% set c = v.characters[el.speaker] ?? null %}
+              <div class="slugline-cue" title="{{ c and c.name ? c.name ~ (c.role ? ', ' ~ c.role) }}">
+                {{ el.speaker }}{% for ext in el.extensions %} ({{ ext }}){% endfor %}{{ el.dual ? ' ^' }}
+              </div>
+            {% endif %}
+            {% if el.id %}<span class="slugline-id">{{ el.id }}</span>{% endif %}
+            {{ el.text|nl2br }}
+            {% if el.quote %}<div><mark class="slugline-quote">“{{ el.quote }}”</mark>{% if el.attribution %} <small>— {{ el.attribution }}</small>{% endif %}</div>{% endif %}
+            {% if spoken and el.spoken %}<div class="slugline-spoken">{{ el.spoken }}</div>{% endif %}
+            {% if notes %}{% include '@SurvosSlugline/components/_chips.html.twig' with {direction: el.direction} only %}{% endif %}
+          </div>
+          <aside class="side">
+            {% if el.portrait %}
+              {% if el.portrait.src %}<img class="slugline-portrait" src="{{ el.portrait.src }}" alt="{{ el.portrait.label }}">{% endif %}
+            {% endif %}
+            {% for m in el.media %}{% include '@SurvosSlugline/components/_media.html.twig' with {m: m} only %}{% endfor %}
+            {% for cite in el.cites %}
+              <div>
+                {% if cite.url %}<a href="{{ cite.url }}" target="_blank" rel="noopener">[{{ cite.id }}]</a>{% else %}<span class="slugline-chip{{ cite.label ? '' : ' missing' }}">[{{ cite.id }}]</span>{% endif %}
+                {{ cite.label }}
+              </div>
+            {% endfor %}
+          </aside>
+        </div>
+      {% endfor %}
+
+      {% for bone in scene.boneyard %}<div class="slugline-boneyard">{{ bone }}</div>{% endfor %}
+    </section>
+  {% endfor %}
+</article>

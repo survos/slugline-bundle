@@ -1,0 +1,19 @@
+{# m: Presenter::asset() row #}
+<figure class="slugline-media" title="{{ m.ref }}">
+  {% if m.src and m.kind in [null, 'image', 'page'] %}
+    <a class="slugline-frame" href="{{ m.url }}" target="_blank" rel="noopener">
+      <img src="{{ m.src }}" alt="{{ m.label ?? m.key }}" loading="lazy">
+      {% if m.region and m.region.unit == 'percent' %}
+        <span class="slugline-region" style="left:{{ m.region.x }}%;top:{{ m.region.y }}%;width:{{ m.region.w }}%;height:{{ m.region.h }}%"></span>
+      {% endif %}
+    </a>
+  {% elseif m.url and m.kind in ['audio', 'interview', 'music', 'sfx'] %}
+    <audio controls preload="none" src="{{ m.url }}{{ m.fragment ? '#' ~ m.fragment }}"></audio>
+  {% endif %}
+  <figcaption>
+    <code class="slugline-chip{{ m.found ? '' : ' missing' }}">{{ m.ref }}</code>
+    {% if m.label %}{{ m.label }}{% endif %}
+    {% if m.credit %}<br><small>{{ m.credit }}{% if m.rights %} · {{ m.rights }}{% endif %}</small>{% endif %}
+    {% if m.pointer %}<br><small>{{ m.pointer }}</small>{% endif %}
+  </figcaption>
+</figure>

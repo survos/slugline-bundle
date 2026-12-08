@@ -1,0 +1,17 @@
+{% set scripts = this.scriptList() %}
+{% set catalog = this.resolvedCatalog() %}
+{% include '@SurvosSlugline/components/_styles.html.twig' %}
+<div {{ attributes.defaults({class: 'slugline-project'}) }}>
+  <nav class="slugline-toc">
+    <ul>
+      {% for s in scripts %}<li><a href="#script-{{ s.slug }}">{{ s.title }}</a></li>{% endfor %}
+      {% if catalog %}<li><a href="#slugline-catalog">Assets catalog</a></li>{% endif %}
+    </ul>
+  </nav>
+  {% for s in scripts %}
+    <twig:Slugline:Script id="script-{{ s.slug }}" :script="s.path" :catalog="catalog" :notes="notes" :styles="false" />
+  {% endfor %}
+  {% if catalog %}
+    <twig:Slugline:Catalog id="slugline-catalog" :catalog="catalog" :styles="false" />
+  {% endif %}
+</div>

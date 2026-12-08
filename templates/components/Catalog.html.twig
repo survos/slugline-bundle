@@ -1,0 +1,62 @@
+{% set v = this.view() %}
+{% if styles %}{% include '@SurvosSlugline/components/_styles.html.twig' %}{% endif %}
+<section {{ attributes.defaults({class: 'slugline slugline-catalog'}) }}>
+  <h2>Assets{% if v.project %} · {{ v.project }}{% endif %}{% if v.path %} <small><code>{{ v.path|split('/')|last }}</code></small>{% endif %}</h2>
+
+  {% if v.characters is not empty %}
+    <h3>Characters</h3>
+    <div class="slugline-grid">
+      {% for c in v.characters %}
+        <div class="slugline-card" id="char-{{ c.cue }}">
+          {% if c.portrait and c.portrait.src %}<img class="slugline-portrait" src="{{ c.portrait.src }}" alt="{{ c.portrait.label }}">{% endif %}
+          <code>{{ c.cue }}</code>
+          {% if c.name %}<div><strong>{{ c.name }}</strong></div>{% endif %}
+          {% if c.role %}<div>{{ c.role }}</div>{% endif %}
+          {% if c.description %}<div>{{ c.description }}</div>{% endif %}
+          {% if c.wikidata %}<div><a href="https://www.wikidata.org/wiki/{{ c.wikidata }}" target="_blank" rel="noopener">{{ c.wikidata }}</a></div>{% endif %}
+          {% if c.voice %}
+            <div style="clear:both">voice <code>{{ c.voice }}</code>
+              {% if c.draft %}· draft {{ c.draft|map((value, key) => key ~ '=' ~ value)|join(' ') }}{% endif %}
+              {% if c.final %}· final {{ c.final }}{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% for kind, rows in v.assets %}
+    <h3>{{ kind }} <small>({{ rows|length }})</small></h3>
+    <div class="slugline-grid">
+      {% for m in rows %}
+        <div class="slugline-card" id="asset-{{ m.key }}">
+          <code>{{ m.key }}</code>{% if m.year %} · {{ m.year }}{% endif %}
+          {% if m.src and kind in ['image', 'page'] %}
+            <a href="{{ m.url }}" target="_blank" rel="noopener"><img src="{{ m.src }}" alt="{{ m.label ?? m.key }}" loading="lazy"></a>
+          {% elseif m.url and kind in ['audio', 'interview', 'music', 'sfx'] %}
+            <audio controls preload="none" src="{{ m.url }}" style="width:100%"></audio>
+          {% endif %}
+          {% if m.label %}<div>{{ m.label }}</div>{% endif %}
+          {% if m.credit %}<div><small>{{ m.credit }}</small></div>{% endif %}
+          {% if m.rights %}<div><small>{{ m.rights }}</small></div>{% endif %}
+          {% if m.pointer %}<div><small><code>{{ m.pointer }}</code></small></div>{% endif %}
+          {% if m.draft is defined and m.draft %}<div><small>draft {{ m.draft|map((value, key) => key ~ '=' ~ value)|join(' ') }}</small></div>{% endif %}
+          {% if m.final is defined and m.final %}<div><small>final {{ m.final }}</small></div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  {% if v.sources is not empty %}
+    <h3>Sources</h3>
+    <table class="slugline-table">
+      {% for s in v.sources %}
+        <tr id="source-{{ s.id }}">
+          <th><code>{{ s.id }}</code></th>
+          <td>{% if s.url ?? null %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.label ?? s.url }}</a>{% else %}{{ s.label ?? '' }}{% endif %}</td>
+          <td>{{ s.license ?? '' }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</section>

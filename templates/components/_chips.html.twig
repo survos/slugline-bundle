@@ -1,0 +1,5 @@
+{% if direction is not empty %}
+  <div class="slugline-chips">
+    {% for key, value in direction %}<span class="slugline-chip">{{ key }}={{ value is iterable ? value|join(',') : value }}</span>{% endfor %}
+  </div>
+{% endif %}

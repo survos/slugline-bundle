@@ -1,0 +1,36 @@
+{
+    "name": "survos/slugline-bundle",
+    "description": "Symfony UX Twig components that render annotated Fountain scripts (survos/slugline) and their assets catalog",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": ["symfony", "symfony-ux", "ux", "fountain", "screenplay", "twig-component"],
+    "autoload": {
+        "psr-4": {
+            "Survos\\SluglineBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Survos\\SluglineBundle\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "survos/kit-bundle": "^2.5",
+        "survos/slugline": "^2.5",
+        "symfony/dependency-injection": "^8.1",
+        "symfony/http-kernel": "^8.1",
+        "symfony/ux-twig-component": "^3.0",
+        "twig/twig": "^3.14|^4.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.0",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/twig-bundle": "^8.1"
+    },
+    "extra": {
+        "symfony": {
+            "require": "^8.1"
+        }
+    }
+}

@@ -1,2 +1,23 @@
-# slugline-bundle
-Symfony UX Twig components that render annotated Fountain scripts (survos/slugline) and their assets catalog. Split from survos/mono (bu/slugline-bundle)
+# survos/slugline-bundle
+
+Symfony UX Twig components that render annotated Fountain scripts ([survos/slugline](../../lib/slugline)) and their assets catalog. Every `img=`, `cite=`, speaker and portrait reference is resolved against the catalog. A media fragment on an IIIF page (`img=nit-1868-p3#xywh=percent:3.5,52.7,13,4.3`) becomes an IIIF `pct:` crop. A fragment on any other image is drawn as an outline.
+
+```bash
+composer require survos/slugline-bundle
+```
+
+| Component | Props | Renders |
+| --- | --- | --- |
+| `Slugline:Script` | `script` (Script, `.fountain` path or Fountain text), `catalog` (Catalog or path; default: the catalog beside the script), `notes`, `spoken`, `styles` | Title page, scenes with numbers, cues with extensions, stills and page crops beside the lines that place them, pull quotes, cited sources, `spoken=` variants, speaker portraits (`portrait=yes`), other direction as chips |
+| `Slugline:Catalog` | `catalog` (Catalog or path), `styles` | Characters (portrait, Wikidata, voice with draft preset and final take), assets grouped by kind, sources |
+| `Slugline:Project` | `dir`, optional `scripts`, `catalog`, `notes` | A contents list, every `*.fountain` in the directory, then the shared catalog once |
+
+```twig
+<twig:Slugline:Project dir="{{ project_dir }}/data/scripts/desmoines" />
+<twig:Slugline:Script :script="path" :notes="false" />
+<twig:Slugline:Catalog catalog="{{ project_dir }}/data/scripts/desmoines/desmoines.assets.yaml" />
+```
+
+Unresolved references are shown, marked `missing`, never dropped. Each line has `id="line-<id>"` and each scene `id="scene-<number>"`, so links can point into a script.
+
+The styles are a small inline stylesheet scoped to `.slugline-*` classes. When several components share a page, pass `:styles="false"` to all but the first, or turn them off everywhere and style the classes yourself. `Survos\SluglineBundle\View\Presenter` builds the plain arrays the templates use. It has no Symfony dependency, so other renderers can use it too.
