@@ -150,9 +150,11 @@ final class Presenter
         $media = MediaRef::parse($ref);
         $entry = $catalog->asset($media->key);
         $source = $entry['source'] ?? $entry['url'] ?? null;
-        $url = \is_string($source) && preg_match('~^https?://~', $source) ? $source : null;
+        // A URL or a site path (`/media/…`, as an OMC catalog gives) is shown; anything else is a pointer.
+        $url = \is_string($source) && preg_match('~^(https?://|/)~', $source) ? $source : null;
         $region = $media->region;
-        $src = $url;
+        // A whole IIIF page is shown as a sized derivative; the link keeps the full image.
+        $src = null === $url ? null : self::iiifSized($url);
         if (null !== $url && null !== $region && 'percent' === ($region['unit'] ?? null)) {
             $crop = self::iiifRegion($url, $region);
             if (null !== $crop) {
@@ -235,6 +237,16 @@ final class Presenter
             'characters' => array_values(array_map(fn (string $cue): array => $this->character($catalog, $cue), array_map('strval', array_keys($catalog->characters)))),
             'sources' => $sources,
         ];
+    }
+
+    /**
+     * A whole-region IIIF image at most $size pixels on its long side (`/full/full/` or `/full/max/` →
+     * `/full/!size,size/`), so a newspaper page is not fetched at full resolution for a thumbnail. Other URLs
+     * are returned as they are.
+     */
+    public static function iiifSized(string $url, int $size = 1200): string
+    {
+        return (string) preg_replace('~/full/(?:full|max)/(\d+)/(\w+)\.(jpg|jpeg|png|webp|gif)$~', \sprintf('/full/!%1$d,%1$d/$1/$2.$3', $size), $url);
     }
 
     /**

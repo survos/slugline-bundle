@@ -9,6 +9,7 @@ composer require survos/slugline-bundle
 | Component | Props | Renders |
 | --- | --- | --- |
 | `Slugline:Script` | `script` (Script, `.fountain` path or Fountain text), `catalog` (Catalog or path; default: the catalog beside the script), `notes`, `spoken`, `styles` | Title page, scenes with numbers, cues with extensions, stills and page crops beside the lines that place them, pull quotes, cited sources, `spoken=` variants, speaker portraits (`portrait=yes`), other direction as chips |
+| `Slugline:Storyboard` | `script`, `catalog`, `notes` | One panel per picture (a paragraph with `shot=` or `img=`), numbered, with its framing, move and duration, the action, the dialogue spoken over it, cards and sound cues; a shot without a picture yet shows its paragraph in a dashed frame. Scenes keep their headings, synopses and DIRECTOR notes. Prints three panels across |
 | `Slugline:Catalog` | `catalog` (Catalog or path), `styles` | Characters (portrait, Wikidata, voice with draft preset and final take), assets grouped by kind, sources |
 | `Slugline:Project` | `dir`, optional `scripts`, `catalog`, `notes` | A contents list, every `*.fountain` in the directory, then the shared catalog once |
 
@@ -19,5 +20,7 @@ composer require survos/slugline-bundle
 ```
 
 Unresolved references are shown, marked `missing`, never dropped. Each line has `id="line-<id>"` and each scene `id="scene-<number>"`, so links can point into a script.
+
+A catalog `source` that is a URL or a site path (`/media/…`) is shown as an image. Any other source (`harvest:…`) is a pointer and is shown as text. A catalog read from MovieLabs OMC (`Survos\Slugline\Omc\OmcCatalog`) works the same way: pass it as `catalog`.
 
 The styles are a small inline stylesheet scoped to `.slugline-*` classes. When several components share a page, pass `:styles="false"` to all but the first, or turn them off everywhere and style the classes yourself. `Survos\SluglineBundle\View\Presenter` builds the plain arrays the templates use. It has no Symfony dependency, so other renderers can use it too.

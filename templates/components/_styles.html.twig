@@ -12,9 +12,9 @@
 .slugline-id{font:11px system-ui,sans-serif;color:var(--sl-muted);margin-right:.35rem}
 .slugline-quote{background:#fff1c7;box-shadow:0 0 0 2px #fff1c7}
 .slugline-spoken{margin-top:.35rem;font:13px/1.4 system-ui,sans-serif;color:var(--sl-muted)}.slugline-spoken::before{content:"🔊 "}
-.slugline-chips{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem}.slugline-chip{font:11px system-ui,sans-serif;border:1px solid var(--sl-rule);border-radius:3px;padding:0 .3rem;color:var(--sl-muted)}
+.slugline-chips{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem}.slugline-chip{font:11px system-ui,sans-serif;overflow-wrap:anywhere;border:1px solid var(--sl-rule);border-radius:3px;padding:0 .3rem;color:var(--sl-muted)}
 .slugline-chip.missing{border-color:#c0392b;color:#c0392b}
-.slugline-media{display:block;margin:0 0 .5rem}.slugline-frame{position:relative;display:block;line-height:0}.slugline-frame img{max-width:100%;height:auto;border:1px solid var(--sl-rule)}
+.slugline-media{display:block;margin:0 0 .5rem}.slugline-frame{position:relative;display:block;line-height:0}.slugline-frame img{max-width:100%;max-height:14rem;width:auto;height:auto;border:1px solid var(--sl-rule)}
 .slugline-region{position:absolute;border:2px solid #e67e22;box-sizing:border-box}
 .slugline-media figcaption{margin-top:.2rem}.slugline-portrait{width:3.5rem;height:3.5rem;object-fit:cover;border-radius:50%;float:left;margin-right:.5rem}
 .slugline-boneyard{font-size:.8rem;color:var(--sl-muted);white-space:pre-wrap;border-left:3px solid var(--sl-rule);padding-left:.5rem}
@@ -24,4 +24,6 @@
 .slugline-card img{max-width:100%;max-height:10rem;display:block;margin:.35rem 0}
 .slugline-table{border-collapse:collapse;font-size:13px;width:100%}.slugline-table td,.slugline-table th{border-bottom:1px solid var(--sl-rule);padding:.25rem .5rem;text-align:left;vertical-align:top}
 .slugline-toc{font-family:system-ui,sans-serif}
+.slugline-script{container-type:inline-size}
+@container (max-width:34rem){.slugline-el{grid-template-columns:minmax(0,1fr);gap:.4rem}.slugline-el.dialogue .body{padding:0 4%}.slugline-cue{margin-left:0}.slugline-el.parenthetical .body{padding:0 12%}.slugline-el>.side:empty{display:none}.slugline-frame img{max-height:12rem}}
 </style>

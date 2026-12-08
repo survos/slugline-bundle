@@ -1,0 +1,103 @@
+{% set b = this.board() %}
+<style>
+.slugline-board{--sb-ink:#1d1d1b;--sb-muted:#6b6a65;--sb-rule:#e3e1da;--sb-accent:#8a5a14;--sb-paper:#fffdf8;color:var(--sb-ink);font:14px/1.45 system-ui,sans-serif}
+.slugline-board header.sb-title{text-align:center;margin:1rem 0 1.5rem}.slugline-board header.sb-title h1{font:700 1.4rem "Courier Prime","Courier New",monospace;text-transform:uppercase;margin:0}
+.slugline-board .sb-count{color:var(--sb-muted);font-size:.85rem}
+.slugline-board .sb-act{font-weight:700;color:var(--sb-accent);margin:2rem 0 .25rem;font-size:1rem}
+.slugline-board .sb-scene{margin:0 0 2rem;break-inside:auto}
+.slugline-board .sb-heading{display:flex;gap:.75rem;align-items:baseline;font:700 14px "Courier Prime","Courier New",monospace;text-transform:uppercase;border-top:2px solid var(--sb-ink);padding-top:.5rem;margin:0}
+.slugline-board .sb-heading .num{color:var(--sb-muted);font-weight:400}.slugline-board .sb-heading .dur{margin-left:auto;color:var(--sb-muted);font-weight:400;text-transform:none}
+.slugline-board .sb-synopsis{font-style:italic;color:var(--sb-muted);margin:.2rem 0 .75rem}
+.slugline-board .sb-panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem 1.25rem}
+.slugline-board .sb-panel{display:flex;flex-direction:column;gap:.35rem;break-inside:avoid}
+.slugline-board .sb-frame{position:relative;aspect-ratio:16/9;border:1px solid var(--sb-ink);background:#fff;overflow:hidden;display:block}
+.slugline-board .sb-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.slugline-board .sb-frame.black{background:#111}
+.slugline-board .sb-frame.empty{border-style:dashed;border-color:var(--sb-muted);background:var(--sb-paper);display:flex;align-items:center;justify-content:center;padding:.75rem;box-sizing:border-box;color:var(--sb-muted);font-size:12px;text-align:center}
+.slugline-board .sb-frame.text{border-style:none;background:none;aspect-ratio:auto;padding:0}
+.slugline-board .sb-no{position:absolute;left:0;top:0;background:var(--sb-ink);color:#fff;font:700 11px system-ui;padding:.1rem .4rem}
+.slugline-board .sb-meta{display:flex;flex-wrap:wrap;gap:.2rem .5rem;font-size:11px;color:var(--sb-muted)}.slugline-board .sb-meta b{color:var(--sb-ink);font-weight:600}
+.slugline-board .sb-action{margin:0;font-size:13px}
+.slugline-board .sb-line{margin:.15rem 0 0;font-size:13px}.slugline-board .sb-cue{font:700 12px "Courier Prime","Courier New",monospace;text-transform:uppercase;letter-spacing:.02em}
+.slugline-board .sb-paren{font-style:italic;color:var(--sb-muted);font-size:12px}
+.slugline-board .sb-say{font-family:"Courier Prime","Courier New",monospace}
+.slugline-board .sb-card{border:1px solid var(--sb-rule);background:var(--sb-paper);text-align:center;font:600 12px system-ui;text-transform:uppercase;letter-spacing:.04em;padding:.3rem;margin:.2rem 0}
+.slugline-board .sb-transition{text-align:right;font:12px "Courier Prime","Courier New",monospace;text-transform:uppercase;color:var(--sb-muted)}
+.slugline-board .sb-sounds{display:flex;flex-wrap:wrap;gap:.2rem}.slugline-board .sb-sound{font-size:10px;border:1px solid var(--sb-rule);border-radius:3px;padding:0 .3rem;color:var(--sb-muted)}
+.slugline-board details.sb-notes{margin-top:.75rem;font-size:12px;color:var(--sb-muted)}.slugline-board details.sb-notes pre{white-space:pre-wrap;font:12px/1.4 system-ui;margin:.25rem 0 0;border-left:3px solid var(--sb-rule);padding-left:.5rem}
+@media print{.slugline-board .sb-panels{grid-template-columns:repeat(3,1fr)}.slugline-board details.sb-notes{display:none}.slugline-board .sb-scene{break-before:auto}}
+</style>
+<div {{ attributes.defaults({class: 'slugline-board'}) }}>
+  <header class="sb-title">
+    <h1>{{ b.title }}</h1>
+    <div class="sb-count">{{ b.panels }} panels · {{ b.drawn }} drawn</div>
+  </header>
+
+  {% for scene in b.scenes %}
+    {% for el in scene.intro|filter(e => e.type == 'section') %}<div class="sb-act">{{ el.text }}</div>{% endfor %}
+    <section class="sb-scene" {% if scene.number %}id="scene-{{ scene.number }}"{% endif %}>
+      {% if not scene.implicit %}
+        <h2 class="sb-heading">
+          {% if scene.number %}<span class="num">{{ scene.number }}</span>{% endif %}
+          <span>{{ scene.heading }}</span>
+          {% if scene.dur %}<span class="dur">{{ scene.dur }} s</span>{% endif %}
+        </h2>
+      {% endif %}
+      {% for el in scene.intro|filter(e => e.type == 'synopsis') %}<p class="sb-synopsis">{{ el.text }}</p>{% endfor %}
+
+      <div class="sb-panels">
+        {% for p in scene.panels %}
+          <article class="sb-panel" {% if p.id %}id="panel-{{ p.id }}"{% endif %}>
+            {% if p.black %}
+              <div class="sb-frame black">{% if p.number %}<span class="sb-no">{{ p.number }}</span>{% endif %}</div>
+            {% elseif p.image %}
+              <a class="sb-frame" href="{{ p.image.url ?? p.image.src }}" target="_blank" rel="noopener" title="{{ p.ref }}">
+                <img src="{{ p.image.src }}" alt="{{ p.action|first }}" loading="lazy">
+                <span class="sb-no">{{ p.number }}</span>
+              </a>
+            {% elseif p.number %}
+              <div class="sb-frame empty" title="{{ p.ref }}"><span class="sb-no">{{ p.number }}</span>{{ p.action|first }}</div>
+            {% else %}
+              <div class="sb-frame text"></div>
+            {% endif %}
+
+            {% if p.number %}
+              <div class="sb-meta">
+                {% if p.id %}<b>{{ p.id }}</b>{% endif %}
+                {% if p.shot %}<span>{{ p.shot }}</span>{% endif %}
+                {% if p.move and p.move != 'hold' %}<span>{{ p.move }}</span>{% endif %}
+                {% if p.dur %}<span>{{ p.dur }} s</span>{% endif %}
+              </div>
+              {% if p.image %}{% for a in p.action %}<p class="sb-action">{{ a }}</p>{% endfor %}{% endif %}
+            {% endif %}
+
+            {% for beat in p.beats %}
+              {% if beat.kind == 'line' %}
+                <div class="sb-line">
+                  <span class="sb-cue">{{ beat.speaker }}{% for ext in beat.extensions %} ({{ ext }}){% endfor %}</span>
+                  {% for part in beat.parts %}
+                    {% if part.type == 'parenthetical' %}<div class="sb-paren">{{ part.text }}</div>{% else %}<div class="sb-say">{{ part.text }}</div>{% endif %}
+                  {% endfor %}
+                </div>
+              {% elseif beat.kind == 'card' %}
+                <div class="sb-card">{{ beat.text }}</div>
+              {% elseif beat.kind == 'transition' %}
+                <div class="sb-transition">{{ beat.text }}</div>
+              {% else %}
+                <p class="sb-action">{{ beat.text }}</p>
+              {% endif %}
+            {% endfor %}
+
+            {% if p.sounds is not empty %}
+              <div class="sb-sounds">{% for s in p.sounds %}<span class="sb-sound">{{ s }}</span>{% endfor %}</div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if notes and scene.boneyard is not empty %}
+        <details class="sb-notes"><summary>Director's notes</summary>{% for bone in scene.boneyard %}<pre>{{ bone }}</pre>{% endfor %}</details>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
