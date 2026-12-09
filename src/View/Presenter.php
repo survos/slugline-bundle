@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Survos\SluglineBundle\View;
 
 use Survos\Slugline\Catalog;
+use Survos\Slugline\Citation;
 use Survos\Slugline\Element;
 use Survos\Slugline\MediaRef;
 use Survos\Slugline\Parser;
+use Survos\Slugline\References;
 use Survos\Slugline\Scene;
 use Survos\Slugline\Script;
 
@@ -53,10 +55,11 @@ final class Presenter
     }
 
     /**
-     * @return array{title: string, titlePage: array<string, string>, scenes: list<array<string, mixed>>, characters: array<string, array<string, mixed>>}
+     * @return array{title: string, titlePage: array<string, string>, scenes: list<array<string, mixed>>, characters: array<string, array<string, mixed>>, references: list<array<string, mixed>>, notes: list<array<string, mixed>>}
      */
     public function present(Script $script, Catalog $catalog): array
     {
+        $references = new References($script);
         $titlePage = [];
         foreach ($script->titlePage as $key => $value) {
             if (!\in_array(strtolower((string) $key), ['title', 'vocabulary'], true)) {
@@ -74,21 +77,69 @@ final class Presenter
             $characters[$cue] = $this->character($catalog, $cue);
         }
 
+        $scenes = array_map(fn (Scene $scene): array => $this->scene($scene, $catalog, $references), $script->scenes);
+        // Number each use of a source, for the superscripts' anchors and the References list's ↩ backlinks.
+        $backlinks = [];
+        foreach ($scenes as &$scene) {
+            foreach ($scene['elements'] as &$element) {
+                foreach ($element['segments'] as &$segment) {
+                    if (isset($segment['ref'])) {
+                        $segment['use'] = \count($backlinks[$segment['ref']] ?? []) + 1;
+                        $backlinks[$segment['ref']][] = sprintf('cite-%d-%d', $segment['ref'], $segment['use']);
+                    }
+                }
+            }
+        }
+        unset($scene, $element, $segment);
+        $list = $this->references($references, $catalog);
+        foreach ($list as &$reference) {
+            $reference['backlinks'] = $backlinks[$reference['number']] ?? [];
+        }
+        unset($reference);
+
         return [
             'title' => $script->title(),
             'titlePage' => $titlePage,
-            'scenes' => array_map(fn (Scene $scene): array => $this->scene($scene, $catalog), $script->scenes),
+            'scenes' => $scenes,
             'characters' => $characters,
+            'references' => $list,
+            'notes' => $references->notes(),
         ];
     }
 
+    /**
+     * The References list: each cited source in order of first use, resolved to its catalog entry (label, url,
+     * license), with the pinpoints and exact words cited from it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function references(References $references, Catalog $catalog): array
+    {
+        $out = [];
+        foreach ($references->references() as $reference) {
+            $source = $catalog->sources[$reference['key']] ?? null;
+            $out[] = [
+                ...$reference,
+                'label' => $source['label'] ?? null,
+                'url' => $source['url'] ?? null,
+                'license' => $source['license'] ?? null,
+                'missing' => null === $source,
+                // The full citation, by kind (news, web, chat, book), as runs to render.
+                'citation' => null === $source ? [] : Citation::parts($source, $reference['key']),
+                'pinpoints' => array_map(Citation::pinpoint(...), $reference['pages']),
+            ];
+        }
+
+        return $out;
+    }
+
     /** @return array<string, mixed> */
-    public function scene(Scene $scene, Catalog $catalog): array
+    public function scene(Scene $scene, Catalog $catalog, ?References $references = null): array
     {
         $attributes = $scene->attributes();
         $elements = [];
         foreach ($scene->elements as $element) {
-            $elements[] = $this->element($element, $catalog);
+            $elements[] = $this->element($element, $catalog, $references);
         }
 
         return [
@@ -102,7 +153,7 @@ final class Presenter
     }
 
     /** @return array<string, mixed> */
-    public function element(Element $element, Catalog $catalog): array
+    public function element(Element $element, Catalog $catalog, ?References $references = null): array
     {
         $note = $element->annotation();
         $attributes = $element->attributes();
@@ -111,9 +162,9 @@ final class Presenter
             $media[] = $this->asset($catalog, $ref);
         }
         $cites = [];
-        foreach ($note->list('cite') as $id) {
+        foreach ($element->cites() as $id) {
             $source = $catalog->sources[$id] ?? null;
-            $cites[] = ['id' => $id, 'label' => $source['label'] ?? null, 'url' => $source['url'] ?? null];
+            $cites[] = ['id' => $id, 'number' => $references?->number($id), 'label' => $source['label'] ?? null, 'url' => $source['url'] ?? null];
         }
         $portrait = null;
         if (null !== $element->speaker && \in_array($note->get('portrait'), ['yes', 'true', '1'], true)) {
@@ -124,6 +175,8 @@ final class Presenter
             'type' => $element->type->value,
             'id' => $element->id(),
             'text' => $element->text,
+            // The text split at its citations, for superscripts: {text} runs, {ref, key, page} and {note} marks.
+            'segments' => $references?->segments($element) ?? [['text' => $element->text]],
             'speaker' => $element->speaker,
             'extensions' => $element->extensions,
             'opensCue' => $element->opensCue,

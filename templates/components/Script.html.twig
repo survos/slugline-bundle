@@ -28,7 +28,7 @@
               </div>
             {% endif %}
             {% if el.id %}<span class="slugline-id">{{ el.id }}</span>{% endif %}
-            {{ el.text|nl2br }}
+            {% for seg in el.segments %}{% if seg.text is defined %}{{ seg.text|nl2br }}{% elseif seg.ref is defined %}<sup class="slugline-ref" id="cite-{{ seg.ref }}-{{ seg.use }}"><a href="#ref-{{ seg.ref }}" title="{{ seg.key }}">[{{ seg.ref }}]</a>{% if seg.page %}<span class="slugline-page">:{{ seg.page }}</span>{% endif %}</sup>{% else %}<sup class="slugline-ref"><a href="#note-{{ seg.note }}">[{{ seg.note }}]</a></sup>{% endif %}{% endfor %}
             {% if el.quote %}<div><mark class="slugline-quote">“{{ el.quote }}”</mark>{% if el.attribution %} <small>— {{ el.attribution }}</small>{% endif %}</div>{% endif %}
             {% if spoken and el.spoken %}<div class="slugline-spoken">{{ el.spoken }}</div>{% endif %}
             {% if notes %}{% include '@SurvosSlugline/components/_chips.html.twig' with {direction: el.direction} only %}{% endif %}
@@ -40,7 +40,8 @@
             {% for m in el.media %}{% include '@SurvosSlugline/components/_media.html.twig' with {m: m} only %}{% endfor %}
             {% for cite in el.cites %}
               <div>
-                {% if cite.url %}<a href="{{ cite.url }}" target="_blank" rel="noopener">[{{ cite.id }}]</a>{% else %}<span class="slugline-chip{{ cite.label ? '' : ' missing' }}">[{{ cite.id }}]</span>{% endif %}
+                {% set mark = cite.number ? '[' ~ cite.number ~ ']' : '[' ~ cite.id ~ ']' %}
+                {% if cite.number %}<a href="#ref-{{ cite.number }}" title="{{ cite.id }}">{{ mark }}</a>{% elseif cite.url %}<a href="{{ cite.url }}" target="_blank" rel="noopener">{{ mark }}</a>{% else %}<span class="slugline-chip{{ cite.label ? '' : ' missing' }}">{{ mark }}</span>{% endif %}
                 {{ cite.label }}
               </div>
             {% endfor %}
@@ -51,4 +52,31 @@
       {% for bone in scene.boneyard %}<div class="slugline-boneyard">{{ bone }}</div>{% endfor %}
     </section>
   {% endfor %}
+
+  {% if v.notes is not empty %}
+    <section class="slugline-notes">
+      <h2>Notes</h2>
+      <ol class="slugline-reflist" type="a">
+        {% for n in v.notes %}
+          <li id="note-{{ n.label }}">{{ n.text }}{% for r in n.refs %}<sup class="slugline-ref"><a href="#ref-{{ r.ref }}">[{{ r.ref }}]</a>{% if r.page %}<span class="slugline-page">:{{ r.page }}</span>{% endif %}</sup>{% endfor %}</li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+  {% if v.references is not empty %}
+    <section class="slugline-references">
+      <h2>References</h2>
+      <ol class="slugline-reflist">
+        {% for r in v.references %}
+          <li id="ref-{{ r.number }}">
+            <span class="slugline-backlinks">{% if r.backlinks|length == 1 %}<a href="#{{ r.backlinks|first }}">↩</a>{% else %}↩{% for b in r.backlinks %} <a href="#{{ b }}"><sup>{{ loop.index }}</sup></a>{% endfor %}{% endif %}</span>
+            {% if r.missing %}<span class="slugline-chip missing">{{ r.key }}</span> not in the catalog
+            {% else %}{% for part in r.citation %}{% set t %}{% if part.em ?? false %}<cite>{{ part.text }}</cite>{% else %}{{ part.text }}{% endif %}{% endset %}{% if part.url ?? false %}<a href="{{ part.url }}" target="_blank" rel="noopener">{{ t }}</a>{% elseif part.small ?? false %}<small>{{ t }}</small>{% else %}{{ t }}{% endif %}{% endfor %}{% if r.license and r.citation|length == 1 %}. <small>{{ r.license }}</small>{% endif %}{% endif %}
+            {% if r.pinpoints is not empty %}<small> · {{ r.pinpoints|join('; ') }}</small>{% endif %}
+            {% for q in r.quotes %}<div class="slugline-refquote">“{{ q }}”</div>{% endfor %}
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
 </article>

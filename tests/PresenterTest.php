@@ -34,6 +34,37 @@ final class PresenterTest extends TestCase
         self::assertArrayNotHasKey('spoken', $first[1]['direction']);
     }
 
+    public function testInlineCitationsBecomeSuperscriptsWithNotesAndReferences(): void
+    {
+        $p = new Presenter();
+        $script = $p->script(<<<'FOUNTAIN'
+            Title: Test
+
+            .One #01#
+
+            NARRATOR (V.O.)
+            It cost $2.9 million.[[cite=C]][[footnote="Another source gives 375 million, in today's money."]] The desks are still in use.[[cite=C page="4"]][[id=01b]]
+
+            .Two #02#
+
+            NARRATOR (V.O.)
+            The bill passed.[[cite=I6 quote="52 to 46"]][[id=02b]]
+            FOUNTAIN);
+        $view = $p->present($script, new Catalog(sources: ['C' => ['label' => 'Project Des Moines', 'url' => 'https://example.org/c', 'license' => 'CC BY-NC']]));
+
+        $segments = $view['scenes'][0]['elements'][0]['segments'];
+        self::assertSame(['text' => 'It cost $2.9 million.'], $segments[0]);
+        self::assertSame(['ref' => 1, 'key' => 'C', 'page' => null, 'use' => 1], $segments[1]);
+        self::assertSame(['note' => 'a'], $segments[2]);
+        self::assertSame(['ref' => 1, 'key' => 'C', 'page' => '4', 'use' => 2], $segments[4]);
+
+        [$c, $i6] = $view['references'];
+        self::assertSame(['Project Des Moines', 'https://example.org/c', 'CC BY-NC', ['4'], ['cite-1-1', 'cite-1-2']], [$c['label'], $c['url'], $c['license'], $c['pages'], $c['backlinks']]);
+        self::assertTrue($i6['missing']);
+        self::assertSame(['52 to 46'], $i6['quotes']);
+        self::assertSame('a', $view['notes'][0]['label']);
+    }
+
     public function testAPercentFragmentOnAnIiifPageBecomesAnIiifCrop(): void
     {
         $p = new Presenter();
