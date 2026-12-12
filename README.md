@@ -24,3 +24,15 @@ Unresolved references are shown, marked `missing`, never dropped. Each line has 
 A catalog `source` that is a URL or a site path (`/media/…`) is shown as an image. Any other source (`harvest:…`) is a pointer and is shown as text. A catalog read from MovieLabs OMC (`Survos\Slugline\Omc\OmcCatalog`) works the same way: pass it as `catalog`.
 
 The styles are a small inline stylesheet scoped to `.slugline-*` classes. When several components share a page, pass `:styles="false"` to all but the first, or turn them off everywhere and style the classes yourself. `Survos\SluglineBundle\View\Presenter` builds the plain arrays the templates use. It has no Symfony dependency, so other renderers can use it too.
+
+## Lantern commands
+
+Lantern is slugline's strict-XML story format (`.lantern.xml`; see [the format](../../lib/slugline/docs/lantern-format.md)). The bundle adds console commands for it:
+
+| Command | Does |
+| --- | --- |
+| `lantern:convert <file.fountain> [out] [--assets=] [--report]` | Converts annotated Fountain to Lantern; lists what Lantern has no place for |
+| `lantern:format <files>… [--check]` | Rewrites files in the saved layout; `--check` changes nothing and fails if a file would change |
+| `lantern:check <files>… [--catalog=omc-dir] [--site=index.xml]` | Schema, layout and (with a catalog) every relation, with line numbers |
+| `lantern:schema [out]` | The RelaxNG grammar, generated from the classes |
+| `lantern:catalog <omc-dir> <id> <title> [out]` | The Lantern catalog view of an OMC catalog |
